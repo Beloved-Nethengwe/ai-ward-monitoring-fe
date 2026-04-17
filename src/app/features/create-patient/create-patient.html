@@ -1,0 +1,139 @@
+<section class="page">
+  <div class="page-shell">
+    <div class="page-header">
+      <div>
+        <h2>Create Patient</h2>
+        <p class="muted">Add a new ward patient to the monitoring system.</p>
+      </div>
+
+      <a routerLink="/" class="back-link">Back to dashboard</a>
+    </div>
+
+    @if (error()) {
+      <p class="error-banner">{{ error() }}</p>
+    }
+
+    @if (success()) {
+      <p class="success-banner">{{ success() }}</p>
+    }
+
+    <form class="form-card" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="section">
+        <h3 class="section-title">Patient Information</h3>
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="label">Name</span>
+            <input type="text" formControlName="name" placeholder="Enter name" />
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <small class="field-error">Name is required.</small>
+            }
+          </label>
+
+          <label class="field">
+            <span class="label">Surname</span>
+            <input type="text" formControlName="surname" placeholder="Enter surname" />
+            @if (form.controls.surname.touched && form.controls.surname.invalid) {
+              <small class="field-error">Surname is required.</small>
+            }
+          </label>
+
+          <label class="field">
+            <span class="label">Ward</span>
+            <input type="text" formControlName="ward" placeholder="e.g. Surgical Ward" />
+            @if (form.controls.ward.touched && form.controls.ward.invalid) {
+              <small class="field-error">Ward is required.</small>
+            }
+          </label>
+
+          <label class="field">
+            <span class="label">Bed</span>
+            <input type="text" formControlName="bed" placeholder="e.g. B12" />
+            @if (form.controls.bed.touched && form.controls.bed.invalid) {
+              <small class="field-error">Bed is required.</small>
+            }
+          </label>
+
+          <label class="field">
+            <span class="label">Assigned nurse</span>
+            <input
+              type="text"
+              formControlName="assigned_nurse"
+              placeholder="Enter nurse name"
+            />
+            @if (form.controls.assigned_nurse.touched && form.controls.assigned_nurse.invalid) {
+              <small class="field-error">Assigned nurse is required.</small>
+            }
+          </label>
+
+          <label class="field">
+            <span class="label">Admission reason</span>
+            <input
+              type="text"
+              formControlName="admission_reason"
+              placeholder="Enter admission reason"
+            />
+            @if (form.controls.admission_reason.touched && form.controls.admission_reason.invalid) {
+              <small class="field-error">Admission reason is required.</small>
+            }
+          </label>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 class="section-title">Clinical Notes</h3>
+
+        <label class="field">
+          <span class="label">Notes</span>
+          <textarea
+            rows="5"
+            formControlName="notes"
+            placeholder="Enter additional patient notes"
+          ></textarea>
+        </label>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h3 class="section-title">Surgeries / Procedures</h3>
+          <button type="button" class="secondary-btn" (click)="addSurgery()">
+            Add surgery
+          </button>
+        </div>
+
+        @if (surgeries.length === 0) {
+          <div class="empty-state">
+            No surgeries added yet.
+          </div>
+        }
+
+        <div class="surgeries-list">
+          @for (control of surgeries.controls; track $index) {
+            <div class="surgery-row">
+              <input
+                type="text"
+                [formControl]="control"
+                placeholder="Enter surgery or procedure"
+              />
+              <button type="button" class="danger-btn" (click)="removeSurgery($index)">
+                Remove
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/" class="ghost-btn">Cancel</a>
+
+        <button type="submit" class="primary-btn" [disabled]="saving()">
+          @if (saving()) {
+            Saving...
+          } @else {
+            Create patient
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

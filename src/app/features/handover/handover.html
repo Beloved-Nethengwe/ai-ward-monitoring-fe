@@ -1,0 +1,22 @@
+<section class="page">
+  @if (loading()) {
+    <p>Loading handover...</p>
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (handover(); as data) {
+    <article class="card">
+      <h2>{{ data.patient }}</h2>
+      <p><strong>Location:</strong> {{ data.location }}</p>
+      <p><strong>Admission reason:</strong> {{ data.admission_reason }}</p>
+      <p><strong>Notes:</strong> {{ data.notes }}</p>
+      <p><strong>Recent vitals count:</strong> {{ data.recent_vitals_count }}</p>
+      <p><strong>Trend summary:</strong> {{ data.trend_summary }}</p>
+      <p><strong>Latest alert severity:</strong> {{ data.latest_alert_severity }}</p>
+      <p><strong>Latest alert summary:</strong> {{ data.latest_alert_summary }}</p>
+    </article>
+  }
+</section>

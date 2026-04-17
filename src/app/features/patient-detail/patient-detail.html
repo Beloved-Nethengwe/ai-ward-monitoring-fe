@@ -1,0 +1,120 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h2>Patient Detail</h2>
+      @if (lastUpdated()) {
+        <p class="muted">Last updated: {{ lastUpdated() }}</p>
+      }
+    </div>
+
+    <button type="button" (click)="manualRefresh()">Refresh</button>
+  </div>
+
+  @if (loading()) {
+    <p>Loading patient...</p>
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (patientStatus(); as status) {
+    <article
+      class="card"
+      [class.high]="status.current_severity === 'high'"
+      [class.medium]="status.current_severity === 'medium'"
+      [class.low]="status.current_severity === 'low'"
+    >
+      <h2>{{ status.patient.name }} {{ status.patient.surname }}</h2>
+      <p><strong>Ward:</strong> {{ status.patient.ward }}</p>
+      <p><strong>Bed:</strong> {{ status.patient.bed }}</p>
+      <p><strong>Assigned nurse:</strong> {{ status.patient.assigned_nurse }}</p>
+      <p><strong>Admission reason:</strong> {{ status.patient.admission_reason }}</p>
+      <p><strong>Notes:</strong> {{ status.patient.notes }}</p>
+      <p><strong>Severity:</strong> {{ status.current_severity }}</p>
+
+      @if (monitoringSession()) {
+        <p class="monitoring active">
+          Monitoring active — {{ monitoringSession()?.trend }} every
+          {{ monitoringSession()?.interval_seconds }}s
+        </p>
+      } @else {
+        <p class="monitoring inactive">Monitoring not active</p>
+      }
+
+      <div class="monitor-controls">
+        <label>
+          Trend
+          <select
+            [value]="selectedTrend()"
+            (change)="setTrend($any($event.target).value)"
+            [disabled]="actionLoading()"
+          >
+            @for (trend of trendOptions; track trend) {
+              <option [value]="trend">{{ trend }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Interval (seconds)
+          <input
+            type="number"
+            min="2"
+            max="300"
+            [value]="selectedInterval()"
+            (input)="setInterval($any($event.target).value)"
+            [disabled]="actionLoading()"
+          />
+        </label>
+
+        <div class="monitor-actions">
+          @if (!monitoringSession()) {
+            <button
+              type="button"
+              (click)="startMonitoring()"
+              [disabled]="actionLoading()"
+            >
+              Start monitoring
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="danger"
+              (click)="stopMonitoring()"
+              [disabled]="actionLoading()"
+            >
+              Stop monitoring
+            </button>
+          }
+        </div>
+      </div>
+    </article>
+  }
+
+  <article class="card">
+    <h3>Vital history</h3>
+
+    @for (vital of vitals(); track $index) {
+      <div class="row">
+        <span>{{ formatBackendDateToSast(vital.timestamp)}}  </span>
+        <span>HR {{ vital.heart_rate }}</span>
+        <span>RR {{ vital.respiratory_rate }}</span>
+        <span>Temp {{ vital.temperature }}</span>
+        <span>BP {{ vital.systolic_bp }}/{{ vital.diastolic_bp }}</span>
+        <span>SpO₂ {{ vital.oxygen_saturation }}</span>
+      </div>
+    }
+  </article>
+
+  <article class="card">
+    <h3>Alerts</h3>
+
+    @for (alert of alerts(); track alert.id) {
+      <div class="alert">
+        <p><strong>{{ alert.severity }}</strong> — {{ alert.timestamp }}</p>
+        <p>{{ alert.summary }}</p>
+      </div>
+    }
+  </article>
+</section>
